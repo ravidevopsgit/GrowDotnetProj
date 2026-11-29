@@ -1,0 +1,666 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Invest in Stocks, Mutual Funds & SIPs";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --brand-green: #00d09c;
+            --brand-green-dark: #00b386;
+            --brand-green-soft: #e5fbf5;
+            --brand-blue: #5367ff;
+            --ink-primary: #44475b;
+            --ink-secondary: #7c7e8c;
+            --ink-muted: #9a9ca8;
+            --surface-bg: #ffffff;
+            --surface-subtle: #f6f7f9;
+            --border-light: #ecedef;
+            --positive: #00b386;
+            --negative: #eb5b3c;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow-card: 0 8px 28px rgba(68, 71, 91, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--ink-primary);
+            background-color: var(--surface-bg);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.35rem;
+            letter-spacing: -0.02em;
+            color: var(--ink-primary);
+        }
+
+        .logo-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--brand-green), var(--brand-blue));
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .nav-search {
+            flex: 1;
+            max-width: 380px;
+            position: relative;
+        }
+
+        .nav-search input {
+            width: 100%;
+            padding: 10px 14px 10px 38px;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            background: var(--surface-subtle);
+            font-size: 0.9rem;
+            color: var(--ink-primary);
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .nav-search input:focus {
+            border-color: var(--brand-green);
+            background: #fff;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--ink-muted);
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 20px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.99);
+        }
+
+        .btn-primary {
+            background: var(--brand-green);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(0, 208, 156, 0.28);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-green-dark);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--ink-primary);
+        }
+
+        .btn-ghost:hover {
+            background: var(--surface-subtle);
+        }
+
+        /* Market Strip */
+        .market-strip {
+            background: var(--surface-subtle);
+            border-bottom: 1px solid var(--border-light);
+            padding: 8px 0;
+            font-size: 0.82rem;
+        }
+
+        .market-pills {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .market-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .market-name {
+            font-weight: 600;
+            color: var(--ink-secondary);
+        }
+
+        .market-val {
+            font-weight: 700;
+            color: var(--ink-primary);
+        }
+
+        .up { color: var(--positive); font-weight: 600; }
+        .down { color: var(--negative); font-weight: 600; }
+
+        /* Hero */
+        .hero {
+            padding: 56px 0 64px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--brand-green-soft);
+            color: var(--brand-green-dark);
+            font-weight: 600;
+            font-size: 0.82rem;
+            padding: 6px 12px;
+            border-radius: 999px;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 4.2vw, 3.35rem);
+            font-weight: 800;
+            line-height: 1.14;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 span {
+            color: var(--brand-green-dark);
+        }
+
+        .hero p {
+            font-size: 1.08rem;
+            color: var(--ink-secondary);
+            max-width: 520px;
+            margin-bottom: 28px;
+        }
+
+        .hero-cta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .hero-cta .btn-primary {
+            padding: 14px 28px;
+            font-size: 1rem;
+        }
+
+        .hero-trust {
+            display: flex;
+            gap: 24px;
+            margin-top: 28px;
+            font-size: 0.85rem;
+            color: var(--ink-secondary);
+        }
+
+        /* SIP Calculator Card */
+        .calc-card {
+            background: var(--surface-bg);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .calc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calc-header h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .calc-pill {
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--surface-subtle);
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: var(--ink-secondary);
+        }
+
+        .slider-group {
+            margin-bottom: 18px;
+        }
+
+        .slider-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+        }
+
+        .slider-top label {
+            color: var(--ink-secondary);
+            font-weight: 500;
+        }
+
+        .slider-value {
+            font-weight: 700;
+            color: var(--brand-green-dark);
+            background: var(--brand-green-soft);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--brand-green);
+            cursor: pointer;
+        }
+
+        .calc-summary {
+            background: var(--surface-subtle);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin: 20px 0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            color: var(--ink-secondary);
+            margin-bottom: 8px;
+        }
+
+        .summary-row.total {
+            margin-bottom: 0;
+            padding-top: 10px;
+            border-top: 1px dashed #d6d8e0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+        }
+
+        /* Sections */
+        .section {
+            padding: 64px 0;
+        }
+
+        .section-alt {
+            background: var(--surface-subtle);
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .section-sub {
+            color: var(--ink-secondary);
+            margin-bottom: 32px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .product-card {
+            background: var(--surface-bg);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-card);
+            border-color: rgba(0, 208, 156, 0.45);
+        }
+
+        .icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--brand-green-soft);
+            color: var(--brand-green-dark);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 1.15rem;
+            margin-bottom: 16px;
+        }
+
+        .product-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .product-card p {
+            font-size: 0.9rem;
+            color: var(--ink-secondary);
+            margin-bottom: 16px;
+        }
+
+        .card-link {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--brand-green-dark);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-light);
+            padding: 36px 0;
+            font-size: 0.85rem;
+            color: var(--ink-secondary);
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        @@media (max-width: 900px) {
+            .hero-grid, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .nav-search {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="/" class="logo">
+                <span class="logo-mark">G</span>
+                <span>GrowwLite</span>
+            </a>
+
+            <div class="nav-search">
+                <span class="search-icon">&#128269;</span>
+                <input type="search" placeholder="Search stocks, mutual funds, ETFs..." aria-label="Search investments" />
+            </div>
+
+            <div class="nav-actions">
+                <a href="/Account/Login" class="btn btn-ghost">Login</a>
+                <a href="/Account/Register" class="btn btn-primary">Login / Sign up</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Live-style Market Ticker Bar -->
+    <div class="market-strip">
+        <div class="container market-pills">
+            <div class="market-item">
+                <span class="market-name">NIFTY 50</span>
+                <span class="market-val">24,380.45</span>
+                <span class="up">+0.68%</span>
+            </div>
+            <div class="market-item">
+                <span class="market-name">SENSEX</span>
+                <span class="market-val">80,192.10</span>
+                <span class="up">+0.54%</span>
+            </div>
+            <div class="market-item">
+                <span class="market-name">BANK NIFTY</span>
+                <span class="market-val">52,110.80</span>
+                <span class="down">-0.19%</span>
+            </div>
+            <div class="market-item">
+                <span class="market-name">INDIA VIX</span>
+                <span class="market-val">13.42</span>
+                <span class="down">-2.10%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero + Interactive SIP Calculator -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div>
+                <div class="hero-badge">&#10003; Zero commission on Direct Mutual Funds</div>
+                <h1>Invest in <span>Stocks</span> &amp; Mutual Funds</h1>
+                <p>
+                    Trusted, simple investing designed for everyday goals. Start a SIP in minutes,
+                    track real-time portfolio growth, and stay in full control of your money.
+                </p>
+                <div class="hero-cta">
+                    <a href="/Account/Register" class="btn btn-primary">Get started free</a>
+                    <a href="#explore" class="btn btn-ghost">Explore products &rarr;</a>
+                </div>
+                <div class="hero-trust">
+                    <span>&#128274; 256-bit encryption</span>
+                    <span>&#9889; Instant paperless onboarding</span>
+                    <span>&#128200; Transparent pricing</span>
+                </div>
+            </div>
+
+            <div class="calc-card" aria-label="SIP Return Calculator">
+                <div class="calc-header">
+                    <h2>SIP Calculator</h2>
+                    <span class="calc-pill">Monthly SIP</span>
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-top">
+                        <label for="sipAmount">Monthly investment</label>
+                        <span class="slider-value" id="sipAmountLabel">&#8377;5,000</span>
+                    </div>
+                    <input type="range" id="sipAmount" min="500" max="100000" step="500" value="5000" />
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-top">
+                        <label for="sipRate">Expected return (p.a.)</label>
+                        <span class="slider-value" id="sipRateLabel">12.0%</span>
+                    </div>
+                    <input type="range" id="sipRate" min="6" max="24" step="0.5" value="12" />
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-top">
+                        <label for="sipYears">Time period</label>
+                        <span class="slider-value" id="sipYearsLabel">10 yrs</span>
+                    </div>
+                    <input type="range" id="sipYears" min="1" max="30" step="1" value="10" />
+                </div>
+
+                <div class="calc-summary">
+                    <div class="summary-row">
+                        <span>Invested amount</span>
+                        <strong id="investedOut">&#8377;6,00,000</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Est. returns</span>
+                        <strong class="up" id="returnsOut">&#8377;5,61,695</strong>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total value</span>
+                        <span id="totalOut">&#8377;11,61,695</span>
+                    </div>
+                </div>
+
+                <a href="/Account/Register" class="btn btn-primary" style="width: 100%;">Start this SIP</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Investment Categories -->
+    <section id="explore" class="section section-alt">
+        <div class="container">
+            <h2 class="section-title">Everything you need to build wealth</h2>
+            <p class="section-sub">Clean tools, clear charges, and intuitive workflows across asset classes.</p>
+
+            <div class="grid-3">
+                <div class="product-card">
+                    <div class="icon-box">&#128200;</div>
+                    <h3>Stocks &amp; Intraday</h3>
+                    <p>Research fundamentals, set price alerts, and place fast orders with live depth and charts.</p>
+                    <a href="/Stocks" class="card-link">Explore Stocks &rarr;</a>
+                </div>
+
+                <div class="product-card">
+                    <div class="icon-box">&#127793;</div>
+                    <h3>Mutual Funds &amp; SIPs</h3>
+                    <p>Automate monthly wealth creation with curated categories, tax-saving funds, and XIRR tracking.</p>
+                    <a href="/MutualFunds" class="card-link">Explore Mutual Funds &rarr;</a>
+                </div>
+
+                <div class="product-card">
+                    <div class="icon-box">&#128176;</div>
+                    <h3>ETFs &amp; Index Funds</h3>
+                    <p>Diversify effortlessly across broad market indices and commodities with low expense ratios.</p>
+                    <a href="/Etfs" class="card-link">Explore ETFs &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-inner">
+            <span>&copy; @DateTime.Now.Year GrowwLite. Built for ASP.NET Core Razor Pages.</span>
+            <span>Market figures shown above are sample placeholder data for UI demonstration.</span>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const amountEl = document.getElementById('sipAmount');
+            const rateEl = document.getElementById('sipRate');
+            const yearsEl = document.getElementById('sipYears');
+
+            const amountLabel = document.getElementById('sipAmountLabel');
+            const rateLabel = document.getElementById('sipRateLabel');
+            const yearsLabel = document.getElementById('sipYearsLabel');
+
+            const investedOut = document.getElementById('investedOut');
+            const returnsOut = document.getElementById('returnsOut');
+            const totalOut = document.getElementById('totalOut');
+
+            const fmtINR = (val) =>
+                new Intl.NumberFormat('en-IN', {
+                    style: 'currency',
+                    currency: 'INR',
+                    maximumFractionDigits: 0
+                }).format(Math.round(val));
+
+            function calculateSip() {
+                const p = parseFloat(amountEl.value);
+                const annualRate = parseFloat(rateEl.value);
+                const years = parseInt(yearsEl.value, 10);
+
+                amountLabel.textContent = fmtINR(p);
+                rateLabel.textContent = annualRate.toFixed(1) + '%';
+                yearsLabel.textContent = years + (years === 1 ? ' yr' : ' yrs');
+
+                const months = years * 12;
+                const monthlyRate = annualRate / 12 / 100;
+
+                const invested = p * months;
+                const futureValue =
+                    monthlyRate === 0
+                        ? invested
+                        : p * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
+
+                const estReturns = Math.max(0, futureValue - invested);
+
+                investedOut.textContent = fmtINR(invested);
+                returnsOut.textContent = fmtINR(estReturns);
+                totalOut.textContent = fmtINR(futureValue);
+            }
+
+            [amountEl, rateEl, yearsEl].forEach((el) => el.addEventListener('input', calculateSip));
+            calculateSip();
+        })();
+    </script>
+</body>
+</html>
